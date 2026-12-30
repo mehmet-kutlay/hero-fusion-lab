@@ -753,10 +753,27 @@ function fuse(anim,keepUrl){
   const total=st.reduce((s,v)=>s+v,0);
   const rank=RANKS[Math.min(4,Math.floor((total*60/80-18)/9))]||RANKS[0];
   const gained=b.pw.filter(p=>!a.pw.includes(p));
-  const star=`${cap(b.src)}-charged ${a.sig}`;
-  const star2=`${cap(a.src)}-infused ${b.sig}`;
+  // Wording picks use their own seed, so names and titles of existing links stay the same
+  const rl=seed("lore"+a.id+"|"+b.id),pl=arr=>arr[Math.floor(rl()*arr.length)];
+  const VB=["charged with","infused with","powered by","boosted by","fuelled by","supercharged with"];
+  const i1=Math.floor(rl()*VB.length),i2=(i1+1+Math.floor(rl()*(VB.length-1)))%VB.length;
+  const star=`${cap(a.sig)}, ${VB[i1]} ${b.src}`;
+  const star2=`${cap(b.sig)}, ${VB[i2]} ${a.src}`;
   const look=costume(a,b,seed("cos"+a.id+"|"+b.id));
-  const story=`${a.n} was born from ${a.or}, until a fusion with ${b.n} changed everything. Still has the ${a.tr}, now with a streak of ${b.tr}.`;
+  const story=pl([
+    ()=>`${a.n} was born from ${a.or}, until a fusion with ${b.n} changed everything. Still has the ${a.tr}, now with a streak of ${b.tr}.`,
+    ()=>`It all started with ${a.or}. Then came a lab accident involving ${b.n}, and ${a.n} walked out with a dose of ${b.tr} to go with the old ${a.tr}.`,
+    ()=>`Nobody expected ${a.n} and ${b.n} to end up sharing one body, least of all them. The result shows the ${a.tr} on good days and the ${b.tr} on bad ones.`,
+    ()=>`The records say ${a.n} began with ${a.or}. They don't explain the day ${b.n} got tangled up in it too. Now ${a.tr} and ${b.tr} take turns at the wheel.`,
+    ()=>`A freak experiment fused ${a.n} with ${b.n}, mixing ${a.src} with ${b.src}. What's left: the old ${a.tr}, with a fresh coat of ${b.tr}.`,
+    ()=>`Two origin stories, one hero. Half of it began with ${a.or}; the other half began with ${b.or}. Somewhere along the way, ${a.n} picked up ${b.n}'s ${b.tr}.`,
+    ()=>`${a.n} was doing just fine on ${a.src} until ${b.n} turned up and refused to leave. Now the ${a.tr} and the ${b.tr} live side by side, and they argue a lot.`,
+    ()=>`Ask how it happened and you'll get two answers: ${a.or}, or ${b.or}. Either way, ${a.n} now runs on ${a.src} with a kick of ${b.src}.`])();
+  const weak=pl([
+    ()=>`Still struggles with ${a.wk}, and now also ${b.wk}.`,
+    ()=>`Old problem: ${a.wk}. New problem, courtesy of ${b.n}: ${b.wk}.`,
+    ()=>`Villains have spotted two weak points: ${a.wk}, and ${b.wk}.`,
+    ()=>`The fusion fixed nothing. Still on the list of weak spots: ${a.wk}. Newly added: ${b.wk}.`])();
   const perfect=total===80;
   const huntHtml=hunt(total,a,b);
   card(`${perfect?'<div class="stamp" aria-hidden="true">Perfect!</div>':""}<span class="tag">${perfect?"Perfect 80! · ":""}${esc(rank)} fusion</span>
@@ -766,7 +783,7 @@ function fuse(anim,keepUrl){
     {id:"lore",label:"Lore",html:`<h3>Origin</h3><p>${esc(story)}</p><h3>The look</h3><p>${esc(look)}</p>`},
     {id:"moves",label:"Signature moves",html:`<ul class="pw"><li class="star">${esc(star)}</li><li class="star">${esc(star2)}</li></ul>`},
     {id:"powers",label:"Powers",html:`<ul class="pw">${a.pw.map(p=>`<li>${esc(p)}</li>`).join("")}${gained.map(p=>`<li class="gain">+ ${esc(p)} <small>from ${esc(b.n)}</small></li>`).join("")}</ul>`},
-    {id:"weak",label:"Weakness",html:`<p>Still struggles with ${esc(a.wk)}, and now also ${esc(b.wk)}.</p>`},
+    {id:"weak",label:"Weakness",html:`<p>${esc(weak)}</p>`},
     {id:"job",label:"Day job",html:`<p>${esc(dayJob(a,b,seed("job"+a.id+"|"+b.id)))}</p>`}]);
   $("#say").textContent=`Fused: ${title} ${name}, ${rank} fusion.${perfect?" Perfect score!":""}`;
   $("#out").classList.toggle("perfect",perfect);
