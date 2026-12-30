@@ -794,10 +794,14 @@ function fuse(anim,keepUrl){
 }
 const RM=matchMedia("(prefers-reduced-motion: reduce)");
 const WORDS=["KA-BLAM!","FWOOSH!","ZZZAP!","KRAKOOM!","BWAAM!","SHRAKK!","VOOMP!"];
+function stopPlay(){
+  clearTimeout(play.t1);clearTimeout(play.t2);clearTimeout(play.t3);$("#burst").innerHTML="";
+  for(const id of["figA","figB","figF"]){const g=$("#"+id);g.style.transition="none";g.style.transform="";g.style.opacity="";g.getBoundingClientRect();g.style.transition=""}
+}
 function play(a,b){
   const pa=$("#pa"),pb=$("#pb"),f=$("#figF"),ga=$("#figA"),gb=$("#figB"),bu=$("#burst");
   pa.style.transform="translateX(-80px)";pb.style.transform="translateX(80px)";
-  clearTimeout(play.t1);clearTimeout(play.t2);clearTimeout(play.t3);bu.innerHTML="";
+  stopPlay();
   [ga,gb,f].forEach(g=>{g.style.transition="none"});
   ga.style.transform=gb.style.transform="none";ga.style.opacity=gb.style.opacity=1;f.style.opacity=0;f.style.transform="scale(.3)";
   if(RM.matches||!a||!b){[ga,gb,f].forEach(g=>{g.style.transition=""});pa.style.transform="translateX(-30px)";pb.style.transform="translateX(30px)";f.style.opacity=1;f.style.transform="scale(1)";return}
@@ -855,6 +859,7 @@ function grid(a,b,st){
     <p class="note">Strength is physical muscle. Power is how mighty their abilities are.</p>`;
 }
 function ready(){
+  stopPlay();
   const a=by[A.value],b=by[B.value];fused=false;
   $("#out").classList.remove("perfect");
   side(A,"#aName","#aPw");side(B,"#bName","#bPw");draw(a,b,null);
